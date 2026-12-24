@@ -216,9 +216,9 @@ func compute_stats() -> Dictionary:
 	var cls: Dictionary = CLASSES[class_id]
 	var rb_mult := 1.0 + rebirth_count * 0.15
 
-	var base_hp := (75.0 + (level - 1) * 18.0 + bonus_hp) * cls["hp_m"] * rb_mult
-	var base_atk := (11.0 + (level - 1) * 3.4 + bonus_atk) * cls["atk_m"] * rb_mult
-	var base_def := (3.0 + (level - 1) * 1.4 + bonus_def) * cls["def_m"] * rb_mult
+	var base_hp: float = (75.0 + (level - 1) * 18.0 + bonus_hp) * float(cls["hp_m"]) * rb_mult
+	var base_atk: float = (11.0 + (level - 1) * 3.4 + bonus_atk) * float(cls["atk_m"]) * rb_mult
+	var base_def: float = (3.0 + (level - 1) * 1.4 + bonus_def) * float(cls["def_m"]) * rb_mult
 
 	var eq_hp := 0
 	var eq_atk := 0
@@ -329,33 +329,33 @@ func step_combat_tick() -> void:
 	var st := compute_stats()
 
 	if is_resting:
-		var heal := max(6, int(round(st["max_hp"] * 0.14)))
+		var heal: int = maxi(6, int(round(float(st["max_hp"]) * 0.14)))
 		var prev_hp := hp
-		hp = clampi(hp + heal, 1, st["max_hp"])
+		hp = clampi(hp + heal, 1, int(st["max_hp"]))
 		energy = clampf(energy + 9.0, 0.0, 100.0)
 		hunger = clampf(hunger - 0.25, 0.0, 100.0)
 		mood = clampf(mood + 1.5, 0.0, 100.0)
 		if hp > prev_hp:
 			combat_hit.emit("hero", "+%d HP" % (hp - prev_hp), false, true, false)
-		if hp >= st["max_hp"] and energy >= 95.0:
+		if hp >= int(st["max_hp"]) and energy >= 95.0:
 			is_resting = false
 			add_log("⛺ พักเต็มอิ่มแล้ว! %s ออกลุยต่อ!" % hero_name)
 		state_changed.emit()
 		return
 
 	turn_counter += 1
-	hp = clampi(hp, 1, st["max_hp"])
+	hp = clampi(hp, 1, int(st["max_hp"]))
 
-	if st["regen"] > 0 and hp < st["max_hp"]:
-		var reg := max(2, int(round(st["max_hp"] * st["regen"] / 100.0)))
-		hp = clampi(hp + reg, 1, st["max_hp"])
+	if int(st["regen"]) > 0 and hp < int(st["max_hp"]):
+		var reg: int = maxi(2, int(round(float(st["max_hp"]) * float(st["regen"]) / 100.0)))
+		hp = clampi(hp + reg, 1, int(st["max_hp"]))
 		combat_hit.emit("hero", "+%d" % reg, false, true, false)
 
-	var dmg := max(1, int(round((st["atk"] - active_monster["def"] * 0.55) * randf_range(0.9, 1.1))))
-	var is_crit := randf() * 100.0 < st["crit"]
+	var dmg: int = maxi(1, int(round((float(st["atk"]) - float(active_monster["def"]) * 0.55) * randf_range(0.9, 1.1))))
+	var is_crit: bool = randf() * 100.0 < float(st["crit"])
 	var is_skill := false
 	if is_crit:
-		dmg = int(round(dmg * st["crit_m"]))
+		dmg = int(round(dmg * float(st["crit_m"])))
 
 	if class_id == "mage" and randf() < 0.25:
 		dmg = int(round(dmg * 1.8))
@@ -363,34 +363,34 @@ func step_combat_tick() -> void:
 	elif class_id == "archmage" and randf() < 0.35:
 		dmg = int(round(dmg * 2.4))
 		is_skill = true
-	elif class_id == "berserker" and hp < st["max_hp"] * 0.6:
+	elif class_id == "berserker" and hp < float(st["max_hp"]) * 0.6:
 		dmg = int(round(dmg * 1.45))
 		is_skill = true
 	elif class_id == "beastmaster":
-		dmg += max(2, int(round(st["atk"] * 0.3)))
+		dmg += maxi(2, int(round(float(st["atk"]) * 0.3)))
 
 	if class_id == "paladin" and turn_counter % 3 == 0:
-		var pheal := int(round(st["max_hp"] * 0.1))
-		hp = clampi(hp + pheal, 1, st["max_hp"])
+		var pheal: int = int(round(float(st["max_hp"]) * 0.1))
+		hp = clampi(hp + pheal, 1, int(st["max_hp"]))
 		combat_hit.emit("hero", "+%d ✨" % pheal, false, true, false)
 
-	active_monster["hp"] = max(0, int(active_monster["hp"]) - dmg)
+	active_monster["hp"] = maxi(0, int(active_monster["hp"]) - dmg)
 	var label := "%d! ✨" % dmg if is_skill else ("%d! 💥" % dmg if is_crit else "%d" % dmg)
 	combat_hit.emit("monster", label, is_crit, false, is_skill)
 
-	if st["lifesteal"] > 0:
-		hp = clampi(hp + max(1, int(round(dmg * st["lifesteal"] / 100.0))), 1, st["max_hp"])
+	if int(st["lifesteal"]) > 0:
+		hp = clampi(hp + maxi(1, int(round(float(dmg) * float(st["lifesteal"]) / 100.0))), 1, int(st["max_hp"]))
 
 	hunger = clampf(hunger - 0.75, 0.0, 100.0)
 	energy = clampf(energy - 0.9, 0.0, 100.0)
 	mood = clampf(mood - (1.2 if hunger < 20.0 else 0.15), 0.0, 100.0)
 
-	if active_monster["hp"] <= 0:
+	if int(active_monster["hp"]) <= 0:
 		_on_monster_killed(st)
 		return
 
 	# Monster counter-attack
-	var mdmg := max(1, int(round(active_monster["atk"] - st["def"] * 0.65)))
+	var mdmg: int = maxi(1, int(round(float(active_monster["atk"]) - float(st["def"]) * 0.65)))
 	if class_id == "knight":
 		mdmg = max(1, int(round(mdmg * 0.85)))
 	elif class_id == "paladin":
@@ -751,7 +751,7 @@ func _apply_offline_progress() -> void:
 	if elapsed < 30:
 		return
 	elapsed = mini(elapsed, 12 * 3600)
-	var kills := max(1, int(elapsed / 8))
+	var kills: int = maxi(1, int(elapsed / 8))
 	var z: Dictionary = ZONES[clampi(current_zone, 0, ZONES.size() - 1)]
 	var m_def: Dictionary = z["monsters"][0]
 	var g_gain := int(kills * m_def["gold"] * 0.85)

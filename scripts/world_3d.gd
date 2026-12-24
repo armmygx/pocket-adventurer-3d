@@ -1,5 +1,5 @@
 extends Node3D
-class_name World3D
+class_name IslandWorld3D
 
 # Stylized 3D Floating Fantasy Island (Amber Valley-inspired Cozy 3D RPG)
 # Features 4 dynamic 3D biomes, roaming hero hunting 3D monsters, campfire, and drag-to-orbit camera!
@@ -316,7 +316,7 @@ func _process(delta: float) -> void:
 
 	if dist > stop_dist:
 		hero.set_moving(true)
-		var step := min(dist - stop_dist, delta * 3.8 * GameState.speed_mult)
+		var step: float = minf(dist - stop_dist, delta * 3.8 * float(GameState.speed_mult))
 		hero.position += to_dest.normalized() * step
 		var look_target := hero.position + to_dest.normalized()
 		hero.look_at(look_target, Vector3.UP, true)

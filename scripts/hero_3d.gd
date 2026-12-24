@@ -268,7 +268,7 @@ func _update_label() -> void:
 
 func _process(delta: float) -> void:
 	_walk_time += delta * (9.5 if _is_moving else 3.2)
-	var bob := abs(sin(_walk_time)) * (0.14 if _is_moving else 0.04)
+	var bob: float = absf(sin(_walk_time)) * (0.14 if _is_moving else 0.04)
 	body_pivot.position.y = bob
 
 	if is_instance_valid(left_leg) and is_instance_valid(right_leg):
