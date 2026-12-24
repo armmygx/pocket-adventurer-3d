@@ -1,12 +1,12 @@
 ; Engine configuration file.
-; Pocket Adventurer 3D - Godot 4 Mobile Idle RPG + Roguelike + Virtual Pet
+; Pocket Adventurer 3D - Landscape 3D Action-Idle RPG (Godot 4)
 
 config_version=5
 
 [application]
 
 config/name="Pocket Adventurer 3D"
-config/description="3D Cozy Idle RPG + Roguelike + Tamagotchi Adventurer Raising"
+config/description="3D Action-Idle RPG + Manual Skills + Roguelike + Adventurer Raising"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.3", "Mobile")
 
@@ -16,11 +16,11 @@ GameState="*res://scripts/game_state.gd"
 
 [display]
 
-window/size/viewport_width=540
-window/size/viewport_height=960
+window/size/viewport_width=1280
+window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-window/handheld/orientation=1
+window/handheld/orientation=0
 
 [input_devices]
 
